@@ -60,24 +60,28 @@ type SupabaseEventRow = {
   }> | null;
 };
 
+const calendarDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Chicago',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+const calendarTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'America/Chicago',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
 function nashvilleDateTime(iso: string, timeTbd: boolean): { date: string; time?: string } {
   const value = new Date(iso);
-  const dateParts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Chicago',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(value);
+  const dateParts = calendarDate.formatToParts(value);
   const part = (type: string) => dateParts.find((p) => p.type === type)?.value || '';
   const date = `${part('year')}-${part('month')}-${part('day')}`;
 
   if (timeTbd) return { date };
-  const time = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'America/Chicago',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).format(value);
+  const time = calendarTime.format(value);
   return { date, time };
 }
 

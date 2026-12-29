@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useId, useState } from 'react';
 import { ANALYTICS_EVENTS, track } from '@/lib/analytics';
 import type { LiveEvent } from '@/lib/feeds/ticketmaster';
+import { TABS, tabOf, type TabKey } from '@/lib/home-events';
 import { formatDay } from '@/lib/explore';
 
 /**
@@ -13,25 +14,6 @@ import { formatDay } from '@/lib/explore';
  * are no nested controls. Never fabricates entries: with no live feed the
  * caller renders the honest unavailable state instead of this list.
  */
-
-const TABS = [
-  { key: 'all', label: 'All' },
-  { key: 'music', label: 'Music' },
-  { key: 'arts', label: 'Arts' },
-  { key: 'food', label: 'Food' },
-  { key: 'culture', label: 'Culture' },
-] as const;
-
-type TabKey = (typeof TABS)[number]['key'];
-
-function tabOf(event: LiveEvent): Exclude<TabKey, 'all'> {
-  const segment = (event.segment || '').toLowerCase();
-  const genre = (event.genre || '').toLowerCase();
-  if (segment.includes('music')) return 'music';
-  if (segment.includes('arts') || segment.includes('theat')) return 'arts';
-  if (genre.includes('food') || genre.includes('drink') || genre.includes('culinary')) return 'food';
-  return 'culture';
-}
 
 function monthAbbr(iso: string) {
   return formatDay(iso).split(' ')[0];

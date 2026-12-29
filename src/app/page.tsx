@@ -8,11 +8,9 @@ import ShopFeature from '@/components/home/ShopFeature';
 import ToursHotels from '@/components/home/ToursHotels';
 import TripStarter from '@/components/home/TripStarter';
 import NewsletterForm from '@/components/NewsletterForm';
-import { TourProductCard } from '@/components/tours/TourProductCard';
 import { JsonLd, SectionHeader } from '@/components/Ui';
+import { HOME_EVENT_LIMIT, homeEvents } from '@/lib/home-events';
 import { getCalendar } from '@/lib/feeds/calendar';
-import { experienceToProductSummary } from '@/lib/feeds/experiences';
-import { getToursCatalog } from '@/lib/feeds/tours';
 import { attractions } from '@/lib/content';
 import { isIndexableRecord, touristDestinationSchema } from '@/lib/seo';
 import { site } from '@/lib/site';
@@ -20,7 +18,7 @@ import { assertHomepageMediaIntegrity } from '@/lib/assert-homepage-media';
 
 assertHomepageMediaIntegrity();
 
-/** Live event and tour rows refresh on the same cadence as the calendar pages. */
+/** Live events refresh on the same cadence as the calendar pages. */
 export const revalidate = 1800;
 
 /**
@@ -30,8 +28,7 @@ export const revalidate = 1800;
  * two-column region and widens the rest.
  */
 export default async function HomePage() {
-  const [{ events, live }, tours] = await Promise.all([getCalendar(), getToursCatalog({ count: 3 })]);
-  const featuredExperiences = tours.live ? tours.experiences.slice(0, 3) : [];
+  const { events, live } = await getCalendar();
 
   return (
     <div className="home">
@@ -69,7 +66,7 @@ export default async function HomePage() {
                 <DateShortcuts />
               </div>
               <div className="mt-4">
-                {live && events.length > 0 ? <EventList events={events} limit={3} /> : <RoomsTonight />}
+                {live && events.length > 0 ? <EventList events={homeEvents(events)} limit={HOME_EVENT_LIMIT} /> : <RoomsTonight />}
               </div>
             </div>
             <ShopFeature />
